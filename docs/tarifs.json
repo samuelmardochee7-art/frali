@@ -4,7 +4,7 @@
   "pays": "CI",
   "grilles": {
     "orange": {
-      "date": "2026-12-28T12:03:30.402157Z",
+      "date": "2026-12-28T12:06:49.763365Z",
       "empreinte": "473105a716c06a85fce9b3804867c8b73fc36a4ddb975039f583d5b23be22ffc",
       "taux": {
         "retrait": 100,
@@ -12,7 +12,7 @@
       }
     },
     "moov": {
-      "date": "2026-12-28T12:03:32.624052Z",
+      "date": "2026-12-28T12:06:52.016036Z",
       "empreinte": "2ed758627b1de11b50f86707f439dce7f7a4656db647abf2f884c41c694be5dd",
       "taux": {
         "retrait": 100,
@@ -20,7 +20,7 @@
       }
     },
     "wave": {
-      "date": "2026-12-28T12:03:30.994339Z",
+      "date": "2026-12-28T12:06:49.852972Z",
       "empreinte": "0d724437085d2f271b63735474cccb5e4fec14906bebe65320deb6cf6c78cc89",
       "taux": {
         "envoi": 100,
@@ -29,7 +29,7 @@
       }
     },
     "mtn": {
-      "date": "2026-12-28T12:03:31.686771Z",
+      "date": "2026-12-28T12:06:50.325272Z",
       "empreinte": "cc7a3dbf7a6b911a8e1ae3bcd46410a78d8175a2f8ca3ceeb01dda48c895b0a0",
       "taux": {}
     }
