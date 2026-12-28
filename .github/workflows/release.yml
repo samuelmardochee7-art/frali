@@ -1,0 +1,28 @@
+name: Distribution Frali
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: samuelmardochee7-art/frali
+          ref: 8a89100206dc4896c180b8f478eb606fba314b64
+          path: ancien
+          sparse-checkout: docs
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ancien/docs
+          sha256sum -c ../../manifest.sha256
+          mv Frali.apk ../../Frali.apk
+          tar --exclude=./tarifs.json -czf ../../site.tar.gz .
+          cd ../..
+          gh release create v1.0.0 Frali.apk site.tar.gz manifest.sha256 --title "Frali 1.0.0" --notes "Android · Téléchargez Frali.apk. Les autres fichiers sont réservés à la diffusion du site et à la vérification des téléchargements."
