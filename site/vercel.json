@@ -1,0 +1,45 @@
+{
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Set-Cookie",
+          "value": "frali_install=1; Path=/Frali.apk; Max-Age=1800; Secure; HttpOnly; SameSite=Strict"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/Frali.apk",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Frali-1.1.0.apk\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/Frali.apk",
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "frali_install",
+          "value": "1"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}

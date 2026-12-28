@@ -1,61 +1,31 @@
-name: Frali · publication et tarifs
+name: Frali Web
 on:
   workflow_dispatch:
   push:
     branches: [main]
-  schedule:
-    - cron: '23 5,17 * * *'
 permissions: {}
 concurrency:
   group: frali-pages
   cancel-in-progress: false
 jobs:
-  tarifs:
-    runs-on: windows-latest
-    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
-    timeout-minutes: 8
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: Actualiser les tarifs
-        shell: pwsh
-        run: |
-          if ((Get-FileHash .github/veille.exe).Hash -ne 'F35A716FD059C5900D7B43A79C99EDCC7D97427B77A5E2B704758032F322F11E') { throw 'Collecteur différent' }
-          & ./.github/veille.exe
-          if ($LASTEXITCODE) { throw 'Échec de collecte' }
-          git config user.name Frali
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add docs/tarifs.json
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 1) {
-            git commit -m "Actualiser les tarifs CI"
-            if ($LASTEXITCODE) { throw 'Échec du commit' }
-            git push origin HEAD:main
-          }
   site:
-    needs: tarifs
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           persist-credentials: false
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v1.0.0 --pattern Frali.apk --pattern site.tar.gz
-          tar -xzf site.tar.gz -C docs
-          mv Frali.apk docs/
-          cd docs
-          sha256sum -c ../manifest.sha256
+      - run: |
+          sha256sum -c manifest.sha256
+          mkdir publication
+          unzip -q frali-web.zip -d publication
+          test -s publication/main.dart.js
+          test -s publication/sw.js
+          test -z "$(find publication -iname '*.apk' -o -iname '*.dart' -o -iname '*.map')"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: publication
           retention-days: 1
   publication:
     needs: site
@@ -69,3 +39,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+

@@ -1,11 +1,7 @@
-# Frali · Téléchargement officiel
+# Frali 1.1.0
 
-[**Télécharger Frali 1.0.0 pour Android**](../../releases/latest/download/Frali.apk)
+[**Installer Frali sur Android ou iPhone**](https://frali-ci.vercel.app/) · [Ouvrir le journal web](https://samuelmardochee7-art.github.io/frali/)
 
-[Ouvrir Frali](https://samuelmardochee7-art.github.io/frali/) · [Installer sur iPhone](https://samuelmardochee7-art.github.io/frali/installer.html#iphone)
+Frali est un journal personnel gratuit en francs CFA. Les tarifs sont intégrés à cette version. La détection des notifications est facultative et réservée à Android. La sauvegarde chiffrée sur un compte est manuelle.
 
-Le journal est stocké sur votre appareil. Exportez une sauvegarde avant de changer de téléphone ou de navigateur.
-
-Vous utilisez la version de test Android ? Exportez votre journal avant de le restaurer dans la version signée.
-
-Ce dépôt est réservé à la distribution. Seul Frali.apk est nécessaire sur Android. Les archives automatiques de GitHub ne contiennent pas le projet Flutter.
+Le téléchargement Android se fait sur le site officiel. Les archives GitHub sont réservées à la diffusion web et ne contiennent ni APK ni projet Flutter.
