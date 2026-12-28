@@ -1,28 +1,71 @@
-name: Distribution Frali
+name: Frali · publication et tarifs
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
-permissions:
-  contents: write
+  schedule:
+    - cron: '23 5,17 * * *'
+permissions: {}
+concurrency:
+  group: frali-pages
+  cancel-in-progress: false
 jobs:
-  version:
-    runs-on: ubuntu-latest
+  tarifs:
+    runs-on: windows-latest
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    timeout-minutes: 8
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Actualiser les tarifs
+        shell: pwsh
+        run: |
+          if ((Get-FileHash .github/veille.exe).Hash -ne 'F35A716FD059C5900D7B43A79C99EDCC7D97427B77A5E2B704758032F322F11E') { throw 'Collecteur différent' }
+          & ./.github/veille.exe
+          if ($LASTEXITCODE) { throw 'Échec de collecte' }
+          git config user.name Frali
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add docs/tarifs.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 1) {
+            git commit -m "Actualiser les tarifs CI"
+            if ($LASTEXITCODE) { throw 'Échec du commit' }
+            git push origin HEAD:main
+          }
+  site:
+    needs: tarifs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
       - uses: actions/checkout@v4
         with:
-          repository: samuelmardochee7-art/frali
-          ref: 8a89100206dc4896c180b8f478eb606fba314b64
-          path: ancien
-          sparse-checkout: docs
+          ref: main
           persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd ancien/docs
-          sha256sum -c ../../manifest.sha256
-          mv Frali.apk ../../Frali.apk
-          tar --exclude=./tarifs.json -czf ../../site.tar.gz .
-          cd ../..
-          gh release create v1.0.0 Frali.apk site.tar.gz manifest.sha256 --title "Frali 1.0.0" --notes "Android · Téléchargez Frali.apk. Les autres fichiers sont réservés à la diffusion du site et à la vérification des téléchargements."
+          gh release download v1.0.0 --pattern Frali.apk --pattern site.tar.gz
+          tar -xzf site.tar.gz -C docs
+          mv Frali.apk docs/
+          cd docs
+          sha256sum -c ../manifest.sha256
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+          retention-days: 1
+  publication:
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
